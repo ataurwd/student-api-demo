@@ -8,10 +8,14 @@ interface Student {
   email: string;
 }
 
-const API_URL = "http://localhost:3000/students";
+const API_URL = "http://localhost:5000/students";
 
 export default function HomePage() {
   const [students, setStudents] = useState<Student[]>([]);
+  const [formMessage, setFormMessage] = useState<{
+    type: "success" | "error";
+    text: string;
+  } | null>(null);
 
   // 1. GET — backend theke sob student niye asha
   function loadStudents() {
@@ -28,25 +32,38 @@ export default function HomePage() {
   }, []);
 
 
-   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const formData = new FormData(e.currentTarget);
+    const form = e.currentTarget;
+    const formData = new FormData(form);
     const name = formData.get("userName") as string;
     const email = formData.get("userEmail") as string;
 
-      console.log("Name:", name);
-      console.log("Email:", email);  
-
-      // now post the data useing fetch
+    setFormMessage(null);
+    try {
       const res = await fetch(API_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name, email }),
       });
-      const data = await res.json();
-      console.log(data);
-  }
+      if (!res.ok) {
+        throw new Error("Could not add student. Please try again.");
+      }
 
+      const student: Student = await res.json();
+      setStudents((currentStudents) => [...currentStudents, student]);
+      form.reset();
+      setFormMessage({ type: "success", text: "Student added successfully." });
+    } catch (error) {
+      setFormMessage({
+        type: "error",
+        text:
+          error instanceof Error
+            ? error.message
+            : "Could not add student. Please try again.",
+      });
+    }
+  };
 
   return (
     <main className="container">
@@ -84,6 +101,11 @@ export default function HomePage() {
             Add Student
           </button>
         </form>
+        {formMessage && (
+          <p className={`status ${formMessage.type}`} role="status">
+            {formMessage.text}
+          </p>
+        )}
       </section>
 
       {/* List — GET */}
