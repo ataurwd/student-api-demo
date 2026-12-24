@@ -12,8 +12,6 @@ const API_URL = "http://localhost:3000/students";
 
 export default function HomePage() {
   const [students, setStudents] = useState<Student[]>([]);
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
 
   // 1. GET — backend theke sob student niye asha
   function loadStudents() {
@@ -29,22 +27,26 @@ export default function HomePage() {
     loadStudents();
   }, []);
 
-  // 2. POST — notun student backend e pathano
-  function handleSubmit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
 
-    fetch(API_URL, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name, email }),
-    })
-      .then((res) => res.json())
-      .then(() => {
-        setName("");
-        setEmail("");
-        loadStudents(); // Notun student add hoyar por list refresh hobe
+   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const formData = new FormData(e.currentTarget);
+    const name = formData.get("userName") as string;
+    const email = formData.get("userEmail") as string;
+
+      console.log("Name:", name);
+      console.log("Email:", email);  
+
+      // now post the data useing fetch
+      const res = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, email }),
       });
+      const data = await res.json();
+      console.log(data);
   }
+
 
   return (
     <main className="container">
@@ -64,8 +66,7 @@ export default function HomePage() {
               id="name"
               type="text"
               required
-              value={name}
-              onChange={(e) => setName(e.target.value)}
+              name="userName"
             />
           </div>
 
@@ -75,8 +76,7 @@ export default function HomePage() {
               id="email"
               type="email"
               required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              name="userEmail"      
             />
           </div>
 
