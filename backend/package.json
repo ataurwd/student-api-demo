@@ -1,0 +1,20 @@
+{
+  "name": "student-crud-backend",
+  "version": "1.0.0",
+  "description": "Simple Express + TypeScript backend for teaching CRUD and REST APIs",
+  "type": "module",
+  "main": "index.ts",
+  "scripts": {
+    "start": "node index.ts",
+    "dev": "node --watch index.ts"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^5.1.0"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.17",
+    "@types/express": "^5.0.1",
+    "@types/node": "^22.10.0"
+  }
+}
